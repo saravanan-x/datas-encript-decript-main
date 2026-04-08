@@ -3,6 +3,9 @@ import socket
 HOST = "0.0.0.0"
 PORT = 5000
 
+# ==============================
+# Extract hidden message
+# ==============================
 def extract_message(img_bytes):
 
     offset = 500
@@ -21,18 +24,28 @@ def extract_message(img_bytes):
     for _ in range(msg_len):
         byte = 0
         for _ in range(8):
+            if index >= len(bits):
+                return "Extraction failed"
             byte = (byte << 1) | bits[index]
             index += 1
         message_bytes.append(byte)
 
-    return bytes(message_bytes).decode()
+    try:
+        return bytes(message_bytes).decode()
+    except:
+        return "Decode error"
 
 
+# ==============================
+# SERVER START
+# ==============================
 server = socket.socket()
-server.bind(("0.0.0.0", 5000))
+server.bind((HOST, PORT))
 server.listen(5)
 
 print("Server listening...")
+
+count = 0   # ✅ IMAGE COUNTER
 
 while True:
 
@@ -49,9 +62,22 @@ while True:
 
     conn.close()
 
-    with open("image.jpg", "wb") as f:
+    # ==============================
+    # SAVE IMAGE WITH COUNT
+    # ==============================
+    filename = f"image_{count}.jpg"
+
+    with open(filename, "wb") as f:
         f.write(data)
 
-    print("Image saved")
+    print("Saved:", filename)
 
-    print("Hidden message:", extract_message(data))
+    # ==============================
+    # EXTRACT MESSAGE
+    # ==============================
+    message = extract_message(data)
+    print("Hidden message:", message)
+
+    print("-" * 40)
+
+    count += 1   # ✅ INCREMENT COUNTER
